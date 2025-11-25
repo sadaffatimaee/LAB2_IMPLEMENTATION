@@ -1,0 +1,65 @@
+version: 2
+
+sources:
+  - name: RAW
+    database: USER_DB_JELLYFISH
+    schema: RAW
+    description: "Raw data schema from Airflow loads"
+    tables:
+      - name: RAW_PRICES
+        description: "Raw daily stock price data pulled by Airflow"
+
+models:
+  - name: stg_raw_prices
+    description: "Stage layer table with clean stock prices sourced from RAW_PRICES"
+    columns:
+      - name: symbol
+        description: "Ticker symbol of the company"
+        tests:
+          - not_null
+      - name: price_date
+        description: "Date of the stock price record"
+        tests:
+          - not_null
+      - name: close
+        description: "Closing price of the stock"
+        tests:
+          - not_null
+      - name: volume
+        description: "Trading volume on the given date"
+
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - symbol
+            - price_date
+
+  - name: indicators
+    description: "Table with SMA, RSI, Momentum, and Trend Flag indicators derived from stock prices"
+    columns:
+      - name: symbol
+        description: "Stock ticker symbol"
+        tests:
+          - not_null
+      - name: price_date
+        description: "Date of the price record"
+        tests:
+          - not_null
+      - name: sma_20
+        description: "20-day simple moving average"
+      - name: sma_50
+        description: "50-day simple moving average"
+      - name: rsi_14
+        description: "14-day relative strength index"
+      - name: momentum_10
+        description: "Price momentum over 10 days"
+      - name: daily_return
+        description: "Daily percentage change in stock price"
+      - name: trend_flag
+        description: "UP or DOWN trend based on SMA crossover"
+
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - symbol
+            - price_date

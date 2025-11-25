@@ -1,0 +1,15 @@
+stock_elt:
+  target: dev
+  outputs:
+    dev:
+      type: snowflake
+      account: SFEDU02-LVB17920
+      user: JELLYFISH
+      password: Sadaf123456789
+      role: TRAINING_ROLE
+      warehouse: JELLYFISH_QUERY_WH
+      database: USER_DB_JELLYFISH
+      schema: ELT
+      threads: 4
+      client_session_keep_alive: false
+
